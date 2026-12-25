@@ -48,7 +48,10 @@ export default function UserProfileMenu({ mobile = false }) {
     navigate("/auth/google", { replace: true });
   };
 
-  const initials = initialsFrom(user?.name, user?.email);
+  // Older profiles may still contain the Google subject until the next sign-in.
+  const name = user?.name?.trim();
+  const displayName = name && !/^\d+$/.test(name) ? name : "My profile";
+  const initials = initialsFrom(displayName === "My profile" ? null : displayName, user?.email);
 
   return (
     <div ref={containerRef} className={mobile ? "relative" : "relative mt-auto"}>
@@ -77,7 +80,7 @@ export default function UserProfileMenu({ mobile = false }) {
         {!mobile && (
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-slate-900">
-              {isProfileLoading ? "Loading profile..." : user?.name || "My profile"}
+              {isProfileLoading ? "Loading profile..." : displayName}
             </span>
             <span className="block truncate text-xs text-slate-500">
               {user?.email || "Account details"}
@@ -118,7 +121,7 @@ export default function UserProfileMenu({ mobile = false }) {
             ) : (
               <>
                 <p className="truncate text-sm font-semibold text-slate-900">
-                  {isProfileLoading ? "Loading profile..." : user?.name || "User"}
+                  {isProfileLoading ? "Loading profile..." : displayName}
                 </p>
                 <p className="mt-0.5 truncate text-xs text-slate-500">{user?.email}</p>
                 {user?.plan && (

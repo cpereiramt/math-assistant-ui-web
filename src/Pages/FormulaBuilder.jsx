@@ -1,5 +1,5 @@
 import { useUnits } from "../hooks/useUnits";
-import { calculationLabel, calculationMessage } from "../utils/calculation";
+import { calculationLabel, calculationMessage, friendlyMessage } from "../utils/calculation";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { BlockMath } from "react-katex";
@@ -199,14 +199,14 @@ function FormulaEditor({ id, revision }) {
     try {
       const payload = buildPayload();
       const response = revision ? await validateFormulaRevision(id, payload) : await validateMyFormula(payload, id);
-      showMessage(response.message, response.valid ? "success" : "error");
+      showMessage(friendlyMessage(response.message), response.valid ? "success" : "error");
       if (response.valid) {
         setCompiled(response);
         setTestCount(Math.min(100, Math.max(1, Number(variadic?.min) || 1)));
         setTestResult(null);
       } else setCompiled(null);
     } catch (error) {
-      showMessage(`Validation error: ${error.message}`, "error");
+      showMessage(`Validation error: ${calculationMessage(error)}`, "error");
     }
   };
 
@@ -247,7 +247,7 @@ function FormulaEditor({ id, revision }) {
       }
       const response = isEditing ? await updateMyFormula(id, buildPayload()) : await createMyFormula(buildPayload());
       if (typeof response === "string" && (response.startsWith("validation_error") || response.startsWith("not_found"))) {
-        showMessage(response, "error");
+        showMessage(friendlyMessage(response), "error");
         return;
       }
       navigate("/my-formulas");
@@ -255,7 +255,7 @@ function FormulaEditor({ id, revision }) {
       const fallback = error.response?.status === 409
         ? "The formula changed or conflicts with another formula. Check the current version before saving again."
         : error.message;
-      showMessage(error.response?.data?.message || fallback, "error");
+      showMessage(friendlyMessage(error.response?.data?.message || fallback), "error");
     } finally {
       setIsSaving(false);
     }
